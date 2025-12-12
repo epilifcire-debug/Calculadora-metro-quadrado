@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Metro Quadrado</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      padding: 25px 35px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      width: 350px;
+      text-align: center;
+    }
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      text-align: left;
+      margin-top: 10px;
+      font-weight: bold;
+      color: #444;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    .resultado {
+      margin-top: 20px;
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    .resultado p {
+      margin: 8px 0;
+      font-size: 16px;
+    }
+    .info {
+      margin-top: 15px;
+      font-size: 13px;
+      color: #666;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Calculadora de Metro Quadrado</h2>
+
+    <label for="altura">Altura / Largura (m):</label>
+    <input type="number" id="altura" step="0.01" placeholder="Ex: 2.5">
+
+    <label for="comprimento">Comprimento (m):</label>
+    <input type="number" id="comprimento" step="0.01" placeholder="Ex: 4.2">
+
+    <div class="resultado">
+      <p><strong>Total em m² (Tm²):</strong> <span id="total">0.00</span> m²</p>
+      <p><strong>Total sugerido +7% (Tsm²):</strong> <span id="sugerido">0.00</span> m²</p>
+    </div>
+
+    <button id="baixarPDF">Baixar PDF</button>
+
+    <p class="info">
+      *Por segurança, sugerimos um acréscimo de 7% sobre a quantidade encontrada para ajustes e recortes em obra.
+    </p>
+  </div>
+
+  <script>
+    const altura = document.getElementById('altura');
+    const comprimento = document.getElementById('comprimento');
+    const total = document.getElementById('total');
+    const sugerido = document.getElementById('sugerido');
+    const botaoPDF = document.getElementById('baixarPDF');
+
+    function calcular() {
+      const a = parseFloat(altura.value) || 0;
+      const c = parseFloat(comprimento.value) || 0;
+      const tm2 = a * c;
+      const tsm2 = tm2 * 1.07;
+
+      total.textContent = tm2.toFixed(2);
+      sugerido.textContent = tsm2.toFixed(2);
+    }
+
+    altura.addEventListener('input', calcular);
+    comprimento.addEventListener('input', calcular);
+
+    botaoPDF.addEventListener('click', () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(16);
+      doc.text("Calculadora de Metro Quadrado", 20, 20);
+      doc.setFontSize(12);
+      doc.text(`Altura / Largura: ${altura.value || 0} m`, 20, 40);
+      doc.text(`Comprimento: ${comprimento.value || 0} m`, 20, 50);
+      doc.text(`Total em m² (Tm²): ${total.textContent} m²`, 20, 70);
+      doc.text(`Total sugerido +7% (Tsm²): ${sugerido.textContent} m²`, 20, 80);
+
+      doc.setFontSize(10);
+      doc.text("*Acréscimo de 7% sugerido para ajustes e recortes em obra.", 20, 100);
+
+      doc.save("Calculadora_Metro_Quadrado.pdf");
+    });
+  </script>
+</body>
+</html>
